@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Feliz Aniversário ❤️</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Arial', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(145deg, #f8c9df 0%, #b5e2f9 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        .decor {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .decor span {
+            position: absolute;
+            font-size: 2rem;
+            opacity: 0.5;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(5deg); }
+        }
+
+        .decor span:nth-child(1) { top: 10%; left: 5%; animation-duration: 7s; }
+        .decor span:nth-child(2) { top: 70%; left: 85%; animation-duration: 9s; }
+        .decor span:nth-child(3) { top: 20%; left: 90%; animation-duration: 8s; }
+        .decor span:nth-child(4) { top: 80%; left: 10%; animation-duration: 10s; }
+        .decor span:nth-child(5) { top: 40%; left: 15%; animation-duration: 6s; }
+        .decor span:nth-child(6) { top: 60%; left: 75%; animation-duration: 7.5s; }
+        .decor span:nth-child(7) { top: 15%; left: 70%; font-size: 3rem; opacity: 0.3; }
+        .decor span:nth-child(8) { top: 85%; left: 30%; font-size: 3rem; opacity: 0.3; }
+        .decor span:nth-child(9) { top: 30%; left: 45%; font-size: 2.5rem; opacity: 0.4; }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            background-color: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(8px);
+            border-radius: 48px 48px 32px 32px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1), 0 0 0 2px #fff8, 0 0 0 5px #ffb6c1;
+            padding: 28px 20px;
+            position: relative;
+            z-index: 10;
+            border: 2px solid white;
+            transition: all 0.3s;
+        }
+
+        .page {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 24px;
+            transition: opacity 0.4s;
+        }
+
+        .page.active {
+            display: flex;
+        }
+
+        h1, h2, p {
+            text-align: center;
+            color: #3b2b2f;
+        }
+
+        h2 {
+            font-size: 2rem;
+            font-weight: 600;
+            text-shadow: 2px 2px 0 #fff9;
+        }
+
+        .foto {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 6px solid white;
+            box-shadow: 0 10px 20px rgba(255, 105, 180, 0.4), 0 0 0 3px #b5e2f9;
+            margin: 10px auto;
+            background: #ffe0f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            color: #ff8cb0;
+        }
+
+        .foto img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .btn {
+            background-color: #ffb3c6;
+            border: none;
+            border-radius: 60px;
+            padding: 16px 32px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #2d4059;
+            box-shadow: 0 8px 0 #e08e9d, 0 12px 20px rgba(0,0,0,0.1);
+            cursor: pointer;
+            transition: all 0.1s ease;
+            border: 2px solid white;
+            width: fit-content;
+            margin: 8px auto;
+        }
+
+        .btn:active {
+            transform: translateY(8px);
+            box-shadow: 0 4px 0 #e08e9d, 0 12px 20px rgba(0,0,0,0.1);
+        }
+
+        .btn-small {
+            font-size: 1.2rem;
+            padding: 12px 24px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.7);
+            padding: 24px;
+            border-radius: 40px;
+            border: 2px solid white;
+            box-shadow: 0 0 20px #ffb3c6;
+            width: 100%;
+        }
+
+        .texto-declaracao {
+            font-size: 1.2rem;
+            line-height: 1.6;
+            color: #2d3e50;
+            background: #fff0f5dd;
+            padding: 24px;
+            border-radius: 32px;
+            white-space: pre-line;
+            text-align: left;
+            border: 2px dashed #ffa5b9;
+        }
+
+        .frase-aniversario {
+            font-size: 3rem;
+            font-weight: 800;
+            color: #d43f6b;
+            text-shadow: 0 0 10px #fff, 0 0 20px #ffa5b9, 0 0 30px #ff80a5;
+            opacity: 0;
+            transform: scale(0.5);
+            transition: opacity 0.5s, transform 0.5s;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .frase-aniversario.show {
+            opacity: 1;
+            transform: scale(1);
+            animation: brilho 1.5s infinite alternate;
+        }
+
+        @keyframes brilho {
+            from { text-shadow: 0 0 10px #fff, 0 0 20px #ffa5b9, 0 0 30px #ff80a5; }
+            to { text-shadow: 0 0 20px #ffe6f0, 0 0 40px #ff80bf, 0 0 60px #ff4d94; }
+        }
+
+        .qr-instrucao {
+            font-size: 1.5rem;
+            background: #e6f4ff;
+            border-radius: 50px;
+            padding: 20px;
+            border: 3px solid white;
+        }
+
+        .spotify-button {
+            background-color: #1db954; /* verde Spotify */
+            border: none;
+            border-radius: 60px;
+            padding: 16px 32px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: white;
+            box-shadow: 0 8px 0 #0f8a3f, 0 12px 20px rgba(0,0,0,0.1);
+            cursor: pointer;
+            transition: all 0.1s ease;
+            border: 2px solid white;
+            width: fit-content;
+            margin: 8px auto;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .spotify-button:active {
+            transform: translateY(8px);
+            box-shadow: 0 4px 0 #0f8a3f, 0 12px 20px rgba(0,0,0,0.1);
+        }
+
+        @media (max-width: 480px) {
+            .container { padding: 20px 12px; }
+            h2 { font-size: 1.8rem; }
+            .btn { font-size: 1.3rem; padding: 14px 20px; }
+            .frase-aniversario { font-size: 2.5rem; }
+        }
+
+        #btnIrProximaPagina {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="decor">
+        <span>❤️</span><span>💖</span><span>✨</span><span>💫</span><span>🌸</span><span>💕</span><span>🎈</span><span>🎈</span><span>🎈</span>
+    </div>
+
+    <div class="container" id="app">
+        <!-- PÁGINA 1 -->
+        <div class="page active" id="page1">
+            <div class="foto" id="foto1">
+                <img src="16years.jpg" alt="amo">
+            </div>
+            <button class="btn" id="btnCliqueAqui">Clique aqui</button>
+            <div style="min-height: 100px; width: 100%; display: flex; flex-direction: column; align-items: center;">
+                <div class="frase-aniversario" id="fraseFelizAniversario">Feliz Aniversário</div>
+                <button class="btn btn-small" id="btnIrProximaPagina" style="display: none;">Ir para a próxima página</button>
+            </div>
+        </div>
+
+        <!-- PÁGINA 2 -->
+        <div class="page" id="page2">
+            <h2>🎀 Instrução 🎀</h2>
+            <div class="card qr-instrucao">
+                <p style="font-size: 1.5rem;">💌</p>
+                <p style="font-weight: 600;">Você tem que escanear o QR Code para descobrir quais presentes você vai ganhar.</p>
+                <p style="font-weight: 600; margin-top: 16px;">Ele está preso na porta do seu quarto.</p>
+                <p style="font-size: 2rem; margin-top: 10px;">🔍✨</p>
+            </div>
+            <button class="btn btn-small" id="btnPage2To3">Próxima 💕</button>
+        </div>
+
+        <!-- PÁGINA 3 - Declaração + link para o Spotify -->
+        <div class="page" id="page3">
+            <h2>💞 Para minha princesa 💞</h2>
+            <div class="foto" id="foto3">
+                <img src="16ye.jpg" alt="amor">
+            </div>
+            <div class="texto-declaracao">
+                Feliz aniversario meu amor euteamo muito voce e minha princesa, que deus te abençoe minha princesa venho atraves dessa estrutura toda dizer que euteamo, não dizer mais provar para você que euteamo muito, voce e minha mulher minha princesa, prometo cuidar de voce para sempre e quero beija voce pro resto da sua vida. vou te proteger para sempre mp, voce e minha rainha esta ficando mais velha meu amor euteamo muito minha princesaaaa. o texto e pouco pq não sei me expressar com palavras entao tiputii meooo purpleee, euteamo minha garotinhaa.
+            </div>
+            
+            <!-- Botão que abre o Spotify (link direto) -->
+            <a href="https://open.spotify.com/intl-pt/track/4DWKtQVURjepn8uzBgmwuv?si=b48bd4166d8c457e" target="_blank" style="text-decoration: none;">
+                <button class="spotify-button">
+                    
+                </button>
+            </a>
+
+            <button class="btn btn-small" id="btnPage3To4">Última surpresa 🎁</button>
+        </div>
+
+        <!-- PÁGINA 4 - Download do PDF -->
+        <div class="page" id="page4">
+            <h2>🎂 Surpresa final 🎂</h2>
+            <div style="font-size: 4rem; margin: 20px;">🎁✨</div>
+            <p style="font-size: 1.5rem; margin-bottom: 20px;">Clique no botão para baixar seu presente</p>
+            <!-- Botão de download do PDF -->
+            <button class="btn" style="font-size: 2rem;" id="btnDownloadPDF">Clique aqui</button>
+            <p style="margin-top: 20px;">❤️ Feito com todo amor do mundo ❤️</p>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // ========== CONFIGURAÇÕES ==========
+            // LINK DO PDF para download na página 4 (pode ser um arquivo no mesmo servidor ou URL)
+            const linkDoPDF = "OUR_Red_Thread.pdf"; // Altere para o caminho do seu PDF
+            
+            // Navegação
+            const pages = {
+                1: document.getElementById('page1'),
+                2: document.getElementById('page2'),
+                3: document.getElementById('page3'),
+                4: document.getElementById('page4')
+            };
+
+            function showPage(pageNumber) {
+                Object.values(pages).forEach(p => p.classList.remove('active'));
+                pages[pageNumber].classList.add('active');
+            }
+
+            // Botões
+            const btnCliqueAqui = document.getElementById('btnCliqueAqui');
+            const btnIrProxima = document.getElementById('btnIrProximaPagina');
+            const btnPage2To3 = document.getElementById('btnPage2To3');
+            const btnPage3To4 = document.getElementById('btnPage3To4');
+            const btnDownloadPDF = document.getElementById('btnDownloadPDF');
+
+            // Página 1: confetes e frase
+            btnCliqueAqui.addEventListener('click', function() {
+                confetti({ particleCount: 150, spread: 100, origin: { y: 0.5 }, colors: ['#ffb3c6', '#b5e2f9', '#ffffff'] });
+                confetti({ particleCount: 100, spread: 80, origin: { y: 0.6, x: 0.3 }, colors: ['#ff8ab5', '#a1d6f0'] });
+                confetti({ particleCount: 100, spread: 80, origin: { y: 0.4, x: 0.7 }, colors: ['#ffe5b4', '#f7c0d5'] });
+                setTimeout(() => {
+                    confetti({ particleCount: 200, spread: 120, origin: { y: 0.5 } });
+                }, 200);
+
+                document.getElementById('fraseFelizAniversario').classList.add('show');
+                btnIrProxima.style.display = 'inline-block';
+            });
+
+            btnIrProxima.addEventListener('click', () => showPage(2));
+            btnPage2To3.addEventListener('click', () => showPage(3));
+            btnPage3To4.addEventListener('click', () => showPage(4));
+
+            // Página 4: download do PDF
+            btnDownloadPDF.addEventListener('click', function() {
+                if (!linkDoPDF) {
+                    alert('🔗 Configure o link do PDF no código (variável linkDoPDF).');
+                    return;
+                }
+
+                // Cria um link temporário para forçar o download
+                const a = document.createElement('a');
+                a.href = linkDoPDF;
+                a.download = ''; // Deixa o navegador decidir o nome ou usa o do servidor
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+            });
+
+            // As fotos já foram inseridas diretamente no HTML, então não precisa de innerHTML
+        })();
+    </script>
+    <!-- Dica rápida -->
+    <div style="display: none;">O link do Spotify está no botão da página 3. Configure o PDF no script.</div>
+</body>
+</html>
